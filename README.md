@@ -22,14 +22,6 @@ This solution implements a **serverless architecture** on AWS with the following
 - **Infrastructure**: AWS CDK (TypeScript)
 - **Hosting**: S3 + CloudFront CDN
 
-### Why Serverless?
-
-1. **Cost-Effective**: Pay only for actual usage (~$3-5/month for low traffic)
-2. **Auto-Scaling**: Automatically handles traffic spikes without configuration
-3. **Low Maintenance**: No server management, AWS handles infrastructure
-4. **High Availability**: Built-in redundancy across multiple AZs
-5. **Fast Development**: Quick to develop and deploy
-
 ## 📋 Project Structure
 
 ```
@@ -98,7 +90,7 @@ make deploy
 # 3. Create admin user
 make create-admin
 
-# Done! Access via CloudFront URL from output
+# Access via CloudFront URL from output
 ```
 
 ### Alternative: Step-by-Step Setup
@@ -119,19 +111,7 @@ cd ../backend && npm install
 cd ../frontend && npm install
 ```
 
-#### 2. Setup reCAPTCHA
-
-1. Go to [Google reCAPTCHA Admin](https://www.google.com/recaptcha/admin/create)
-2. Register a new site (select reCAPTCHA v3)
-3. Add domains: `localhost` and your CloudFront domain
-4. Copy your **Site Key** and **Secret Key**
-
-```bash
-# Run the setup script
-./setup-recaptcha.sh
-```
-
-#### 3. Deploy Infrastructure
+#### 2. Deploy Infrastructure
 
 ```bash
 cd infrastructure
@@ -146,7 +126,7 @@ export RECAPTCHA_SECRET_KEY="your_secret_key_here"
 cdk deploy
 ```
 
-#### 4. Configure and Build Frontend
+#### 3. Configure and Build Frontend
 
 ```bash
 cd frontend
@@ -167,7 +147,7 @@ npm run build
 aws s3 sync build/ s3://<bucket-name>/ --delete
 ```
 
-#### 5. Create Admin User
+#### 4. Create Admin User
 
 ```bash
 aws cognito-idp admin-create-user \
@@ -396,28 +376,6 @@ See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for detailed architecture.
 - [docs/TESTING.md](./docs/TESTING.md) - Testing guide
 - [docs/swagger-ui.html](./docs/swagger-ui.html) - Interactive API docs
 
-## 🔄 Recent Updates
-
-### Latest Features
-- ✅ **Tailwind CSS Integration**: Modern utility-first CSS framework
-- ✅ **Internationalization (i18n)**: Support for English and Spanish
-- ✅ **Language Switcher**: Easy language toggle
-- ✅ **Comprehensive Testing**: Jest tests for backend and frontend (>70% coverage)
-- ✅ **Swagger Documentation**: Interactive API documentation
-- ✅ **Local Development Server**: Backend with Swagger UI for testing
-- ✅ **Mock Database Mode**: Test without AWS dependencies
-- ✅ **Real Database Support**: Connect to AWS DynamoDB for development
-- ✅ **Automated CloudFront Fix**: One-command deployment handles everything
-- ✅ **reCAPTCHA v3**: Bot protection for public form
-
-### Deployment Improvements
-- ✅ Single deployment script handles everything
-- ✅ Automatic CloudFront permission configuration
-- ✅ Environment variable preservation
-- ✅ Automatic cache invalidation
-- ✅ Post-deployment testing
-- ✅ Comprehensive error handling
-
 ## 🗑️ Cleanup
 
 To remove all AWS resources:
@@ -430,7 +388,7 @@ cd infrastructure
 cdk destroy
 ```
 
-**⚠️ Warning:** This deletes all data! There is no undo.
+**⚠️ Warning:** This deletes all data.
 
 ## 🐛 Troubleshooting
 
@@ -497,26 +455,6 @@ aws cloudfront create-invalidation --distribution-id YOUR_ID --paths "/*"
 - [Jest Documentation](https://jestjs.io/)
 - [React Testing Library](https://testing-library.com/react)
 
-## 🔮 Future Enhancements
-
-Potential features to add:
-
-- [ ] Request status updates (pending, approved, rejected)
-- [ ] Email notifications with AWS SES
-- [ ] Pagination for large datasets
-- [ ] Search and filter functionality
-- [ ] Request editing capabilities
-- [ ] File uploads with S3
-- [ ] Real-time updates with WebSockets (AppSync)
-- [ ] Advanced analytics dashboard
-- [ ] Export data to CSV/PDF
-- [ ] More languages (French, Portuguese, etc.)
-- [ ] Dark mode toggle
-- [ ] Custom domain with Route 53
-- [ ] CI/CD with GitHub Actions
-- [ ] WAF for additional security
-- [ ] CloudWatch dashboards and alarms
-
 ## 👤 Author
 
-Renzo Quispe(renzoqc.p@gmail.com)
+Renzo Quispe(https://renzoqc.dev/)

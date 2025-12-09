@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Apply smooth transitions globally */
+  * {
+    @apply transition-colors duration-300;
+  }
+  
+  body {
+    @apply font-sans antialiased min-h-screen;
+  }
+  
+  /* Disable transitions on theme change for instant update */
+  html.transitioning * {
+    @apply transition-none;
+  }
+}

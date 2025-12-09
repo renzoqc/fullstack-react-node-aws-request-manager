@@ -1,0 +1,303 @@
+openapi: 3.0.3
+info:
+  title: Request Manager API
+  description: |
+    RESTful API for the Request Manager application.
+    
+    This API allows anonymous users to create requests and authenticated admins to view all requests.
+    
+    ## Authentication
+    
+    The `/requests` GET endpoint requires authentication via AWS Cognito JWT token.
+    Include the token in the `Authorization` header as: `Bearer YOUR_ID_TOKEN`
+    
+    ## reCAPTCHA v3
+    
+    All POST requests must include a valid reCAPTCHA v3 token for spam protection.
+    
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: support@example.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: https://your-api-id.execute-api.us-east-1.amazonaws.com/prod
+    description: Production server
+  - url: http://localhost:3000/api
+    description: Local development server
+
+tags:
+  - name: Requests
+    description: Operations for managing requests
+  - name: Health
+    description: Health check endpoints
+
+paths:
+  /requests:
+    post:
+      tags:
+        - Requests
+      summary: Create a new request
+      description: |
+        Creates a new request. This endpoint is public and does not require authentication.
+        However, it requires a valid reCAPTCHA v3 token to prevent spam.
+      operationId: createRequest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRequestInput'
+            examples:
+              personal_loan:
+                summary: Personal loan request
+                value:
+                  nombre: Juan Pérez
+                  email: juan@example.com
+                  monto: 5000
+                  tipo: Préstamo Personal
+                  comentarios: Necesito el préstamo para renovar mi casa
+                  recaptchaToken: 03AGdBq24...
+              mortgage:
+                summary: Mortgage request
+                value:
+                  nombre: María García
+                  email: maria@example.com
+                  monto: 150000
+                  tipo: Préstamo Hipotecario
+                  comentarios: Compra de primera vivienda
+                  recaptchaToken: 03AGdBq24...
+      responses:
+        '201':
+          description: Request created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+              example:
+                success: true
+                data:
+                  id: 550e8400-e29b-41d4-a716-446655440000
+                  nombre: Juan Pérez
+                  email: juan@example.com
+                  monto: 5000
+                  tipo: Préstamo Personal
+                  comentarios: Necesito el préstamo urgente
+                  fechaCreacion: '2024-01-15T10:30:00.000Z'
+        '400':
+          description: Bad request - validation error or reCAPTCHA failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                validation_error:
+                  summary: Validation failed
+                  value:
+                    success: false
+                    message: Validation failed
+                    errors:
+                      - nombre is required and must be a non-empty string
+                      - email must be a valid email address
+                recaptcha_failed:
+                  summary: reCAPTCHA verification failed
+                  value:
+                    success: false
+                    message: reCAPTCHA verification failed. Please try again.
+                    errors:
+                      - reCAPTCHA score too low: 0.3 (minimum: 0.5)
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: Internal server error
+
+    get:
+      tags:
+        - Requests
+      summary: List all requests
+      description: |
+        Returns all requests. This endpoint requires authentication.
+        Only admin users can access this endpoint.
+      operationId: listRequests
+      security:
+        - CognitoAuthorizer: []
+      responses:
+        '200':
+          description: Successful response with list of requests
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Request'
+              example:
+                success: true
+                data:
+                  - id: 550e8400-e29b-41d4-a716-446655440000
+                    nombre: Juan Pérez
+                    email: juan@example.com
+                    monto: 5000
+                    tipo: Préstamo Personal
+                    comentarios: Necesito el préstamo urgente
+                    fechaCreacion: '2024-01-15T10:30:00.000Z'
+                  - id: 550e8400-e29b-41d4-a716-446655440001
+                    nombre: María García
+                    email: maria@example.com
+                    monto: 10000
+                    tipo: Préstamo Hipotecario
+                    comentarios: Para compra de vivienda
+                    fechaCreacion: '2024-01-14T15:20:00.000Z'
+        '401':
+          description: Unauthorized - invalid or missing JWT token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: Unauthorized
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    CreateRequestInput:
+      type: object
+      required:
+        - nombre
+        - email
+        - monto
+        - tipo
+        - recaptchaToken
+      properties:
+        nombre:
+          type: string
+          description: Full name of the requester
+          minLength: 1
+          example: Juan Pérez
+        email:
+          type: string
+          format: email
+          description: Email address of the requester
+          example: juan@example.com
+        monto:
+          type: number
+          format: double
+          description: Requested amount in USD
+          minimum: 0
+          example: 5000
+        tipo:
+          type: string
+          description: Type of request
+          enum:
+            - Préstamo Personal
+            - Préstamo Hipotecario
+            - Préstamo Automotriz
+            - Línea de Crédito
+            - Otro
+          example: Préstamo Personal
+        comentarios:
+          type: string
+          description: Additional comments or notes
+          example: Necesito el préstamo urgente
+        recaptchaToken:
+          type: string
+          description: Google reCAPTCHA v3 token
+          example: 03AGdBq24PBCbwiAZz...
+
+    Request:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier (UUID v4)
+          example: 550e8400-e29b-41d4-a716-446655440000
+        nombre:
+          type: string
+          description: Full name of the requester
+          example: Juan Pérez
+        email:
+          type: string
+          format: email
+          description: Email address of the requester
+          example: juan@example.com
+        monto:
+          type: number
+          format: double
+          description: Requested amount in USD
+          example: 5000
+        tipo:
+          type: string
+          description: Type of request
+          example: Préstamo Personal
+        comentarios:
+          type: string
+          description: Additional comments
+          example: Necesito el préstamo urgente
+        fechaCreacion:
+          type: string
+          format: date-time
+          description: ISO 8601 timestamp of creation
+          example: '2024-01-15T10:30:00.000Z'
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          $ref: '#/components/schemas/Request'
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: Validation failed
+        errors:
+          type: array
+          items:
+            type: string
+          example:
+            - nombre is required and must be a non-empty string
+            - email must be a valid email address
+
+  securitySchemes:
+    CognitoAuthorizer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        AWS Cognito JWT token.
+        
+        To obtain a token:
+        1. Log in through the web application at `/admin/login`
+        2. The application will authenticate with AWS Cognito
+        3. Copy the ID token from the browser's local storage or network requests
+        4. Use the token in the Authorization header as: `Bearer YOUR_ID_TOKEN`
+
+security: []
+

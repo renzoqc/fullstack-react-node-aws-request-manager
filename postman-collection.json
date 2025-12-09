@@ -1,0 +1,179 @@
+{
+  "info": {
+    "name": "Request Manager API",
+    "description": "API collection for Request Manager application",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "api_url",
+      "value": "https://YOUR_API_GATEWAY_URL/prod",
+      "type": "string"
+    },
+    {
+      "key": "id_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Public Endpoints",
+      "item": [
+        {
+          "name": "Create Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Juan Pérez\",\n  \"email\": \"juan@example.com\",\n  \"monto\": 5000,\n  \"tipo\": \"Préstamo Personal\",\n  \"comentarios\": \"Necesito el préstamo para renovar mi casa\"\n}"
+            },
+            "url": {
+              "raw": "{{api_url}}/requests",
+              "host": ["{{api_url}}"],
+              "path": ["requests"]
+            },
+            "description": "Create a new request. This endpoint is public and doesn't require authentication."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Juan Pérez\",\n  \"email\": \"juan@example.com\",\n  \"monto\": 5000,\n  \"tipo\": \"Préstamo Personal\",\n  \"comentarios\": \"Necesito el préstamo urgente\"\n}"
+                },
+                "url": {
+                  "raw": "{{api_url}}/requests",
+                  "host": ["{{api_url}}"],
+                  "path": ["requests"]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n    \"nombre\": \"Juan Pérez\",\n    \"email\": \"juan@example.com\",\n    \"monto\": 5000,\n    \"tipo\": \"Préstamo Personal\",\n    \"comentarios\": \"Necesito el préstamo urgente\",\n    \"fechaCreacion\": \"2024-01-15T10:30:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "Validation Error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"\",\n  \"email\": \"invalid-email\"\n}"
+                },
+                "url": {
+                  "raw": "{{api_url}}/requests",
+                  "host": ["{{api_url}}"],
+                  "path": ["requests"]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": false,\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    \"nombre is required and must be a non-empty string\",\n    \"email must be a valid email address\",\n    \"monto is required\",\n    \"tipo is required and must be a non-empty string\"\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Protected Endpoints (Admin)",
+      "item": [
+        {
+          "name": "List All Requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{id_token}}",
+                "description": "JWT ID Token from Cognito"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/requests",
+              "host": ["{{api_url}}"],
+              "path": ["requests"]
+            },
+            "description": "Get all requests. Requires authentication with Cognito JWT token.\n\nTo get the token:\n1. Log in through the web application\n2. Open browser DevTools > Network tab\n3. Find the API request and copy the Authorization header\n4. Paste the token into the {{id_token}} variable"
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer eyJraWQiOiI...",
+                    "description": "JWT ID Token"
+                  }
+                ],
+                "url": {
+                  "raw": "{{api_url}}/requests",
+                  "host": ["{{api_url}}"],
+                  "path": ["requests"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n      \"nombre\": \"Juan Pérez\",\n      \"email\": \"juan@example.com\",\n      \"monto\": 5000,\n      \"tipo\": \"Préstamo Personal\",\n      \"comentarios\": \"Necesito el préstamo urgente\",\n      \"fechaCreacion\": \"2024-01-15T10:30:00.000Z\"\n    },\n    {\n      \"id\": \"550e8400-e29b-41d4-a716-446655440001\",\n      \"nombre\": \"María García\",\n      \"email\": \"maria@example.com\",\n      \"monto\": 10000,\n      \"tipo\": \"Préstamo Hipotecario\",\n      \"comentarios\": \"Para compra de vivienda\",\n      \"fechaCreacion\": \"2024-01-14T15:20:00.000Z\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{api_url}}/requests",
+                  "host": ["{{api_url}}"],
+                  "path": ["requests"]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"message\": \"Unauthorized\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "API Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_url}}/",
+              "host": ["{{api_url}}"],
+              "path": [""]
+            },
+            "description": "Check if the API is accessible"
+          }
+        }
+      ]
+    }
+  ]
+}
+

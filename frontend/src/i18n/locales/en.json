@@ -1,0 +1,88 @@
+{
+  "app": {
+    "title": "Request Manager",
+    "subtitle": "Professional Request Management System"
+  },
+  "nav": {
+    "home": "Home",
+    "admin": "Admin",
+    "dashboard": "Dashboard",
+    "logout": "Logout"
+  },
+  "home": {
+    "title": "Request Manager",
+    "subtitle": "Send us your request and we'll get back to you soon",
+    "form": {
+      "name": "Full Name",
+      "namePlaceholder": "John Doe",
+      "email": "Email",
+      "emailPlaceholder": "john@example.com",
+      "amount": "Amount",
+      "type": "Request Type",
+      "typePlaceholder": "Select type",
+      "typeOptions": {
+        "loan": "Loan",
+        "investment": "Investment",
+        "consultation": "Consultation",
+        "other": "Other"
+      },
+      "comments": "Comments",
+      "commentsPlaceholder": "Additional details about your request...",
+      "submit": "Submit Request",
+      "submitting": "Sending..."
+    },
+    "success": "Request submitted successfully! We'll contact you soon.",
+    "error": "Error submitting request. Please try again.",
+    "recaptcha": {
+      "disclaimer": "This site is protected by reCAPTCHA and the Google",
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Service",
+      "apply": "apply"
+    }
+  },
+  "login": {
+    "title": "Admin Login",
+    "subtitle": "Access the administration panel",
+    "username": "Username",
+    "usernamePlaceholder": "admin",
+    "password": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "submit": "Sign In",
+    "submitting": "Signing in...",
+    "backHome": "Back to Home",
+    "error": "Invalid credentials. Please try again."
+  },
+  "dashboard": {
+    "title": "Admin Dashboard",
+    "subtitle": "Manage all submitted requests",
+    "stats": {
+      "total": "Total Requests",
+      "thisWeek": "This Week",
+      "avgAmount": "Avg. Amount"
+    },
+    "table": {
+      "name": "Name",
+      "email": "Email",
+      "amount": "Amount",
+      "type": "Type",
+      "comments": "Comments",
+      "date": "Date",
+      "actions": "Actions",
+      "view": "View",
+      "noRequests": "No requests found",
+      "loading": "Loading requests..."
+    },
+    "details": {
+      "title": "Request Details",
+      "close": "Close"
+    }
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  }
+}
+

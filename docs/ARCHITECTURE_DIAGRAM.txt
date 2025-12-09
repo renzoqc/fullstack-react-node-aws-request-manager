@@ -1,0 +1,251 @@
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                      REQUEST MANAGER - ARCHITECTURE DIAGRAM                   ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                                   USERS                                      │
+│                                                                              │
+│              ┌──────────────┐                    ┌──────────────┐           │
+│              │   Anonymous  │                    │    Admin     │           │
+│              │     User     │                    │     User     │           │
+│              └──────┬───────┘                    └──────┬───────┘           │
+│                     │                                   │                    │
+└─────────────────────┼───────────────────────────────────┼──────────────────┘
+                      │                                   │
+                      │ HTTPS                             │ HTTPS
+                      │                                   │
+┌─────────────────────▼───────────────────────────────────▼──────────────────┐
+│                          CLOUDFRONT (CDN)                                   │
+│  ┌────────────────────────────────────────────────────────────────────┐    │
+│  │  Global Edge Locations - HTTPS Only - Origin Access Identity       │    │
+│  └────────────────────────────────────────────────────────────────────┘    │
+└─────────────────────┬──────────────────────────────────────────────────────┘
+                      │
+                      │ Serves Static Content
+                      │
+┌─────────────────────▼──────────────────────────────────────────────────────┐
+│                         S3 BUCKET (Static Website)                          │
+│  ┌────────────────────────────────────────────────────────────────────┐    │
+│  │  React Application (HTML, CSS, JS)                                 │    │
+│  │  • Public request form                                              │    │
+│  │  • Admin login page                                                 │    │
+│  │  • Admin dashboard                                                  │    │
+│  └────────────────────────────────────────────────────────────────────┘    │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+         React App makes API calls to API Gateway
+                      │
+                      │ HTTPS + JWT Token (for protected endpoints)
+                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        API GATEWAY (REST API)                                │
+│  ┌────────────────────────────────────────────────────────────────────┐    │
+│  │  Endpoints:                                                         │    │
+│  │  • POST /requests  [PUBLIC]                                      │    │
+│  │  • GET  /requests  [PROTECTED - Cognito Authorizer]            │    │
+│  │                                                                      │    │
+│  │  Features:                                                           │    │
+│  │  • CORS enabled                                                      │    │
+│  │  • Rate limiting (100 req/s)                                        │    │
+│  │  • Request validation                                                │    │
+│  └────────────────────────────────────────────────────────────────────┘    │
+└─────────────────────┬───────────────────────────┬─────────────────────────────┘
+                      │                           │
+                      │                           │ Validates JWT Token
+                      │                           │
+                      │                           ▼
+                      │           ┌──────────────────────────────────┐
+                      │           │   AWS COGNITO USER POOL          │
+                      │           │  ┌────────────────────────────┐  │
+                      │           │  │ • Admin users              │  │
+                      │           │  │ • JWT token generation     │  │
+                      │           │  │ • Password policies        │  │
+                      │           │  │ • MFA support             │  │
+                      │           │  └────────────────────────────┘  │
+                      │           └──────────────────────────────────┘
+                      │
+                      │ Invokes Lambda
+                      │
+   ┌──────────────────┴──────────────────────────┐
+   │                                              │
+   ▼                                              ▼
+┌─────────────────────────┐           ┌─────────────────────────┐
+│  LAMBDA FUNCTION        │           │  LAMBDA FUNCTION        │
+│  create-request         │           │  list-requests          │
+│ ┌─────────────────────┐ │           │ ┌─────────────────────┐ │
+│ │ Runtime: Node.js 18 │ │           │ │ Runtime: Node.js 18 │ │
+│ │ Memory: 256 MB      │ │           │ │ Memory: 256 MB      │ │
+│ │ Timeout: 10s        │ │           │ │ Timeout: 10s        │ │
+│ │                     │ │           │ │                     │ │
+│ │ Actions:            │ │           │ │ Actions:            │ │
+│ │ • Validate input    │ │           │ │ • Scan DynamoDB     │ │
+│ │ • Generate UUID     │ │           │ │ • Sort by date      │ │
+│ │ • Add timestamp     │ │           │ │ • Return list       │ │
+│ │ • Write to DynamoDB │ │           │ │                     │ │
+│ │ • Return response   │ │           │ │                     │ │
+│ └─────────────────────┘ │           │ └─────────────────────┘ │
+└────────────┬────────────┘           └────────────┬────────────┘
+             │                                     │
+             │ PutItem                             │ Scan
+             │                                     │
+             └─────────────────┬───────────────────┘
+                               │
+                               ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         DYNAMODB TABLE                                       │
+│  ┌────────────────────────────────────────────────────────────────────┐    │
+│  │  Table: RequestsTable                                               │    │
+│  │  Partition Key: id (String)                                         │    │
+│  │  Sort Key: fechaCreacion (String)                                   │    │
+│  │  Billing: On-Demand                                                 │    │
+│  │                                                                      │    │
+│  │  Data Structure:                                                     │    │
+│  │  {                                                                   │    │
+│  │    id: "uuid",                                                       │    │
+│  │    nombre: "string",                                                 │    │
+│  │    email: "string",                                                  │    │
+│  │    monto: number,                                                    │    │
+│  │    tipo: "string",                                                   │    │
+│  │    comentarios: "string",                                            │    │
+│  │    fechaCreacion: "ISO8601"                                          │    │
+│  │  }                                                                   │    │
+│  │                                                                      │    │
+│  │  Features:                                                           │    │
+│  │  • Encryption at rest                                                │    │
+│  │  • Point-in-time recovery                                            │    │
+│  │  • Auto-scaling                                                      │    │
+│  └────────────────────────────────────────────────────────────────────┘    │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        IAM ROLES & PERMISSIONS                               │
+│  ┌────────────────────────────────────────────────────────────────────┐    │
+│  │  create-request Lambda Role:                                        │    │
+│  │  • dynamodb:PutItem on RequestsTable                                │    │
+│  │  • logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents    │    │
+│  │                                                                      │    │
+│  │  list-requests Lambda Role:                                         │    │
+│  │  • dynamodb:Scan on RequestsTable                                   │    │
+│  │  • logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents    │    │
+│  └────────────────────────────────────────────────────────────────────┘    │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        MONITORING & LOGGING                                  │
+│  ┌────────────────────────────────────────────────────────────────────┐    │
+│  │  CloudWatch Logs:                                                   │    │
+│  │  • /aws/lambda/request-manager-create                               │    │
+│  │  • /aws/lambda/request-manager-list                                 │    │
+│  │                                                                      │    │
+│  │  CloudWatch Metrics:                                                │    │
+│  │  • Lambda invocations, errors, duration                             │    │
+│  │  • API Gateway requests, latency, errors                            │    │
+│  │  • DynamoDB read/write capacity                                     │    │
+│  └────────────────────────────────────────────────────────────────────┘    │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                     INFRASTRUCTURE AS CODE (AWS CDK)                         │
+│  ┌────────────────────────────────────────────────────────────────────┐    │
+│  │  All resources defined in TypeScript:                               │    │
+│  │  • RequestManagerStack (CDK)                                        │    │
+│  │  • Version controlled (Git)                                         │    │
+│  │  • Repeatable deployments                                           │    │
+│  │  • Automatic dependency management                                  │    │
+│  └────────────────────────────────────────────────────────────────────┘    │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                              DATA FLOW                                        ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+FLOW 1: CREATE REQUEST (Anonymous User)
+────────────────────────────────────────
+1. User → CloudFront → S3: Load React App
+2. User fills form in browser
+3. React App → API Gateway: POST /requests
+4. API Gateway → Lambda (create-request): Invoke
+5. Lambda: Validate input, generate ID, add timestamp
+6. Lambda → DynamoDB: PutItem
+7. DynamoDB → Lambda: Success
+8. Lambda → API Gateway: Response (201)
+9. API Gateway → React App: Success message
+10. React App → User: Display confirmation
+
+FLOW 2: VIEW REQUESTS (Admin User)
+──────────────────────────────────
+1. User → CloudFront → S3: Load React App
+2. User navigates to /admin/login
+3. React App → Cognito: Authenticate (username, password)
+4. Cognito → React App: JWT tokens (ID, Access, Refresh)
+5. React App stores tokens in memory
+6. User navigates to /admin/dashboard
+7. React App → API Gateway: GET /requests + Authorization header
+8. API Gateway → Cognito: Validate JWT token
+9. Cognito → API Gateway: Token valid
+10. API Gateway → Lambda (list-requests): Invoke
+11. Lambda → DynamoDB: Scan
+12. DynamoDB → Lambda: All requests
+13. Lambda: Sort by date
+14. Lambda → API Gateway: Response (200)
+15. API Gateway → React App: List of requests
+16. React App → User: Display dashboard table
+
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                           SECURITY LAYERS                                     ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  Layer 1: Network Security                                                   │
+│  • HTTPS only (TLS 1.2+)                                                     │
+│  • CloudFront with WAF capability                                            │
+│  • CORS properly configured                                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  Layer 2: Authentication & Authorization                                     │
+│  • Cognito User Pool for identity management                                 │
+│  • JWT tokens with expiration                                                │
+│  • API Gateway authorizer                                                    │
+└─────────────────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  Layer 3: Application Security                                               │
+│  • Input validation on all endpoints                                         │
+│  • SQL injection N/A (NoSQL)                                                 │
+│  • XSS protection (React auto-escaping)                                      │
+└─────────────────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  Layer 4: Data Security                                                      │
+│  • DynamoDB encryption at rest                                               │
+│  • No sensitive data in logs                                                 │
+│  • Environment variables for config                                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  Layer 5: Access Control                                                     │
+│  • IAM roles with least privilege                                            │
+│  • Resource-level permissions                                                │
+│  • No hardcoded credentials                                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                          COST BREAKDOWN                                       ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+Estimated Monthly Cost (10,000 requests):
+
+┌──────────────────────┬──────────┬──────────────────────────────────────────┐
+│ Service              │ Cost     │ Details                                   │
+├──────────────────────┼──────────┼──────────────────────────────────────────┤
+│ Lambda               │ $0.20    │ 20k invocations, 200ms avg duration       │
+│ API Gateway          │ $0.35    │ 10k requests                              │
+│ DynamoDB             │ $2.50    │ On-demand, small data size                │
+│ CloudFront           │ $0.50    │ 10GB data transfer                        │
+│ S3                   │ $0.02    │ Storage + requests                        │
+│ Cognito              │ Free     │ < 50k MAU (Free Tier)                     │
+│ CloudWatch           │ Free     │ Basic monitoring (Free Tier)              │
+├──────────────────────┼──────────┼──────────────────────────────────────────┤
+│ TOTAL                │ ~$3.50   │ Per month                                 │
+└──────────────────────┴──────────┴──────────────────────────────────────────┘
+
+Note: Most costs covered by AWS Free Tier in the first year!
+
+═══════════════════════════════════════════════════════════════════════════════

@@ -1,0 +1,88 @@
+{
+  "app": {
+    "title": "Gestor de Solicitudes",
+    "subtitle": "Sistema Profesional de Gestión de Solicitudes"
+  },
+  "nav": {
+    "home": "Inicio",
+    "admin": "Administración",
+    "dashboard": "Panel",
+    "logout": "Cerrar Sesión"
+  },
+  "home": {
+    "title": "Gestor de Solicitudes",
+    "subtitle": "Envíanos tu solicitud y nos pondremos en contacto pronto",
+    "form": {
+      "name": "Nombre Completo",
+      "namePlaceholder": "Juan Pérez",
+      "email": "Correo Electrónico",
+      "emailPlaceholder": "juan@ejemplo.com",
+      "amount": "Monto",
+      "type": "Tipo de Solicitud",
+      "typePlaceholder": "Selecciona un tipo",
+      "typeOptions": {
+        "loan": "Préstamo",
+        "investment": "Inversión",
+        "consultation": "Consultoría",
+        "other": "Otro"
+      },
+      "comments": "Comentarios",
+      "commentsPlaceholder": "Detalles adicionales sobre tu solicitud...",
+      "submit": "Enviar Solicitud",
+      "submitting": "Enviando..."
+    },
+    "success": "¡Solicitud enviada exitosamente! Nos pondremos en contacto pronto.",
+    "error": "Error al enviar la solicitud. Por favor, intente nuevamente.",
+    "recaptcha": {
+      "disclaimer": "Este sitio está protegido por reCAPTCHA y se aplican la",
+      "privacy": "Política de Privacidad",
+      "terms": "Términos de Servicio",
+      "apply": "de Google"
+    }
+  },
+  "login": {
+    "title": "Acceso Administrativo",
+    "subtitle": "Accede al panel de administración",
+    "username": "Usuario",
+    "usernamePlaceholder": "admin",
+    "password": "Contraseña",
+    "passwordPlaceholder": "Ingresa tu contraseña",
+    "submit": "Iniciar Sesión",
+    "submitting": "Iniciando sesión...",
+    "backHome": "Volver al Inicio",
+    "error": "Credenciales inválidas. Por favor, intente nuevamente."
+  },
+  "dashboard": {
+    "title": "Panel de Administración",
+    "subtitle": "Gestiona todas las solicitudes enviadas",
+    "stats": {
+      "total": "Total de Solicitudes",
+      "thisWeek": "Esta Semana",
+      "avgAmount": "Monto Promedio"
+    },
+    "table": {
+      "name": "Nombre",
+      "email": "Correo",
+      "amount": "Monto",
+      "type": "Tipo",
+      "comments": "Comentarios",
+      "date": "Fecha",
+      "actions": "Acciones",
+      "view": "Ver",
+      "noRequests": "No se encontraron solicitudes",
+      "loading": "Cargando solicitudes..."
+    },
+    "details": {
+      "title": "Detalles de la Solicitud",
+      "close": "Cerrar"
+    }
+  },
+  "common": {
+    "loading": "Cargando...",
+    "error": "Error",
+    "success": "Éxito",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar"
+  }
+}
+
